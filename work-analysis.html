@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日工作 AI 協助分析工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox-item input {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .tasks-list {
+            margin-top: 30px;
+        }
+
+        .task-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .task-card.ai-suitable {
+            border-color: #28a745;
+            background: #f0f9f4;
+        }
+
+        .task-card.maybe {
+            border-color: #ffc107;
+            background: #fffbf0;
+        }
+
+        .task-card.not-suitable {
+            border-color: #dc3545;
+            background: #fff5f5;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .task-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+        }
+
+        .task-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            margin-left: 10px;
+        }
+
+        .badge-green {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge-yellow {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .badge-red {
+            background: #dc3545;
+            color: white;
+        }
+
+        .task-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .task-analysis {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .task-analysis h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .task-analysis ul {
+            margin-left: 20px;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        .task-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+        }
+
+        .summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .summary h3 {
+            margin-bottom: 15px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+            
+            .task-header {
+                flex-direction: column;
+            }
+            
+            .task-badge {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 每日工作 AI 協助分析工具</h1>
+            <p>輸入你的工作項目,系統會智能分析哪些適合由 Claude AI 協助完成</p>
+        </div>
+
+        <div class="content">
+            <div class="input-section">
+                <h3 style="margin-bottom: 20px; color: #333;">➕ 新增工作項目</h3>
+                
+                <div class="input-group">
+                    <label>工作名稱 *</label>
+                    <input type="text" id="taskName" placeholder="例如:撰寫月報、整理客戶資料">
+                </div>
+
+                <div class="input-group">
+                    <label>工作描述</label>
+                    <textarea id="taskDesc" placeholder="簡單描述這項工作的內容和要求"></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>工作類型</label>
+                    <select id="taskType">
+                        <option value="">請選擇</option>
+                        <option value="文書處理">文書處理</option>
+                        <option value="資料分析">資料分析</option>
+                        <option value="溝通協調">溝通協調</option>
+                        <option value="創意發想">創意發想</option>
+                        <option value="技術性工作">技術性工作</option>
+                        <option value="行政庶務">行政庶務</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>預估耗時(分鐘)</label>
+                    <input type="number" id="taskTime" placeholder="例如:30" min="1">
+                </div>
+
+                <div class="input-group">
+                    <label>工作特性(可複選)</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="char1" value="重複性高">
+                            <label for="char1">重複性高</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="char2" value="有明確格式">
+                            <label for="char2">有明確格式</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="char3" value="耗時但不需決策">
+                            <label for="char3">耗時但不需決策</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="char4" value="需要創意">
+                            <label for="char4">需要創意</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="char5" value="需要搜尋資料">
+                            <label for="char5">需要搜尋資料</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="char6" value="涉及敏感資訊">
+                            <label for="char6">涉及敏感資訊</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <button class="btn" onclick="addTask()">新增工作</button>
+                    <button class="btn btn-secondary" onclick="clearForm()">清除表單</button>
+                </div>
+            </div>
+
+            <div id="summarySection" style="display: none;">
+                <div class="summary">
+                    <h3>📊 分析統計</h3>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalTasks">0</div>
+                            <div class="stat-label">總工作數</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="aiSuitable">0</div>
+                            <div class="stat-label">適合 AI 協助</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="maybeSuitable">0</div>
+                            <div class="stat-label">部分可協助</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalTime">0</div>
+                            <div class="stat-label">總耗時(分鐘)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tasks-list">
+                <h3 style="margin-bottom: 20px; color: #333;">📋 工作清單與分析</h3>
+                <div id="tasksList">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 11l3 3L22 4"></path>
+                            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path>
+                        </svg>
+                        <p>還沒有工作項目</p>
+                        <p style="font-size: 14px; margin-top: 10px;">請在上方新增你的工作項目開始分析</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tasks = [];
+
+        function analyzeTask(task) {
+            let score = 0;
+            let reasons = [];
+            let suggestions = [];
+
+            // 根據工作類型評分
+            const aiSuitableTypes = ['文書處理', '資料分析', '創意發想', '技術性工作'];
+            if (aiSuitableTypes.includes(task.type)) {
+                score += 2;
+                reasons.push(`${task.type}類型的工作通常適合 AI 協助`);
+            }
+
+            // 根據特性評分
+            if (task.characteristics.includes('重複性高')) {
+                score += 2;
+                reasons.push('重複性工作可由 AI 高效處理');
+                suggestions.push('可請 Claude 建立標準化流程或模板');
+            }
+
+            if (task.characteristics.includes('有明確格式')) {
+                score += 2;
+                reasons.push('有明確格式的工作 AI 擅長處理');
+                suggestions.push('提供一份範本給 Claude 參考');
+            }
+
+            if (task.characteristics.includes('耗時但不需決策')) {
+                score += 2;
+                reasons.push('不需決策的耗時工作適合委託 AI');
+                suggestions.push('可完全交由 Claude 處理,你只需最後審核');
+            }
+
+            if (task.characteristics.includes('需要創意')) {
+                score += 1;
+                reasons.push('AI 可協助腦力激盪和創意發想');
+                suggestions.push('請 Claude 提供多個創意方案供你選擇');
+            }
+
+            if (task.characteristics.includes('需要搜尋資料')) {
+                score += 2;
+                reasons.push('AI 可快速搜尋和整理資訊');
+                suggestions.push('啟用網路搜尋功能讓 Claude 找到最新資訊');
+            }
+
+            if (task.characteristics.includes('涉及敏感資訊')) {
+                score -= 3;
+                reasons.push('⚠️ 涉及敏感資訊需謹慎處理');
+                suggestions.push('可以使用 AI 處理去識別化後的資料');
+            }
+
+            // 具體建議
+            if (task.type === '文書處理') {
+                suggestions.push('Claude 可以協助撰寫、編輯、格式化文件');
+            } else if (task.type === '資料分析') {
+                suggestions.push('Claude 可以分析數據、製作圖表、撰寫分析報告');
+            } else if (task.type === '溝通協調') {
+                suggestions.push('Claude 可以協助草擬郵件、會議記錄、溝通文案');
+            } else if (task.type === '技術性工作') {
+                suggestions.push('Claude 可以協助撰寫程式碼、除錯、撰寫技術文件');
+            }
+
+            // 判定等級
+            let suitability;
+            if (score >= 5) {
+                suitability = 'ai-suitable';
+            } else if (score >= 2) {
+                suitability = 'maybe';
+            } else {
+                suitability = 'not-suitable';
+                if (reasons.length === 0) {
+                    reasons.push('此工作可能需要較多人為判斷');
+                }
+                if (suggestions.length === 0) {
+                    suggestions.push('可以請 Claude 協助部分準備工作');
+                }
+            }
+
+            return { suitability, score, reasons, suggestions };
+        }
+
+        function addTask() {
+            const name = document.getElementById('taskName').value.trim();
+            if (!name) {
+                alert('請輸入工作名稱');
+                return;
+            }
+
+            const characteristics = [];
+            for (let i = 1; i <= 6; i++) {
+                const checkbox = document.getElementById(`char${i}`);
+                if (checkbox.checked) {
+                    characteristics.push(checkbox.value);
+                }
+            }
+
+            const task = {
+                id: Date.now(),
+                name: name,
+                description: document.getElementById('taskDesc').value.trim(),
+                type: document.getElementById('taskType').value || '未分類',
+                time: parseInt(document.getElementById('taskTime').value) || 0,
+                characteristics: characteristics
+            };
+
+            const analysis = analyzeTask(task);
+            task.analysis = analysis;
+
+            tasks.push(task);
+            renderTasks();
+            updateStats();
+            clearForm();
+        }
+
+        function deleteTask(id) {
+            if (confirm('確定要刪除這項工作嗎?')) {
+                tasks = tasks.filter(t => t.id !== id);
+                renderTasks();
+                updateStats();
+            }
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('tasksList');
+            
+            if (tasks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 11l3 3L22 4"></path>
+                            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path>
+                        </svg>
+                        <p>還沒有工作項目</p>
+                        <p style="font-size: 14px; margin-top: 10px;">請在上方新增你的工作項目開始分析</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const html = tasks.map(task => {
+                const analysis = task.analysis;
+                let badgeClass, badgeText;
+                
+                if (analysis.suitability === 'ai-suitable') {
+                    badgeClass = 'badge-green';
+                    badgeText = '✓ 適合 AI 協助';
+                } else if (analysis.suitability === 'maybe') {
+                    badgeClass = 'badge-yellow';
+                    badgeText = '⚡ 部分可協助';
+                } else {
+                    badgeClass = 'badge-red';
+                    badgeText = '△ 建議人工處理';
+                }
+
+                return `
+                    <div class="task-card ${analysis.suitability}">
+                        <div class="task-header">
+                            <div class="task-title">${task.name}</div>
+                            <span class="task-badge ${badgeClass}">${badgeText}</span>
+                        </div>
+                        ${task.description ? `<p style="color: #666; margin-bottom: 15px; font-size: 14px;">${task.description}</p>` : ''}
+                        <div class="task-details">
+                            <div>📂 類型: ${task.type}</div>
+                            ${task.time ? `<div>⏱️ 預估: ${task.time} 分鐘</div>` : ''}
+                            ${task.characteristics.length > 0 ? `<div>🏷️ 特性: ${task.characteristics.join(', ')}</div>` : ''}
+                        </div>
+                        <div class="task-analysis">
+                            <h4>💡 分析結果</h4>
+                            ${analysis.reasons.length > 0 ? `
+                                <p style="margin-bottom: 10px; font-weight: 600; font-size: 13px;">為什麼:</p>
+                                <ul>
+                                    ${analysis.reasons.map(r => `<li>${r}</li>`).join('')}
+                                </ul>
+                            ` : ''}
+                            ${analysis.suggestions.length > 0 ? `
+                                <p style="margin: 15px 0 10px 0; font-weight: 600; font-size: 13px;">建議作法:</p>
+                                <ul>
+                                    ${analysis.suggestions.map(s => `<li>${s}</li>`).join('')}
+                                </ul>
+                            ` : ''}
+                        </div>
+                        <div class="task-actions">
+                            <button class="btn btn-small btn-delete" onclick="deleteTask(${task.id})">刪除</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = html;
+        }
+
+        function updateStats() {
+            const summarySection = document.getElementById('summarySection');
+            
+            if (tasks.length === 0) {
+                summarySection.style.display = 'none';
+                return;
+            }
+
+            summarySection.style.display = 'block';
+
+            const totalTasks = tasks.length;
+            const aiSuitable = tasks.filter(t => t.analysis.suitability === 'ai-suitable').length;
+            const maybeSuitable = tasks.filter(t => t.analysis.suitability === 'maybe').length;
+            const totalTime = tasks.reduce((sum, t) => sum + t.time, 0);
+
+            document.getElementById('totalTasks').textContent = totalTasks;
+            document.getElementById('aiSuitable').textContent = aiSuitable;
+            document.getElementById('maybeSuitable').textContent = maybeSuitable;
+            document.getElementById('totalTime').textContent = totalTime;
+        }
+
+        function clearForm() {
+            document.getElementById('taskName').value = '';
+            document.getElementById('taskDesc').value = '';
+            document.getElementById('taskType').value = '';
+            document.getElementById('taskTime').value = '';
+            
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`char${i}`).checked = false;
+            }
+        }
+    </script>
+</body>
+</html>
